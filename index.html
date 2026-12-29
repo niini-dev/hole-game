@@ -245,9 +245,9 @@ scoretext.textContent = "🍽️ 0 🏆️ " + high;
         setInterval(() => {
             if (isplaying && nokorijikan > 0) {
                 spawnFood();
-                nokorijikan--
-            else {
-                if (nokorijikan <= 0){
+                nokorijikan--;
+            } else {
+                if (isplaying && nokorijikan <= 0){
                 isplaying = false;
                 startmenu.style.display = "block";
                const oldKiroku = document.getElementById("kiroku-text");
@@ -263,7 +263,7 @@ scoretext.textContent = "🍽️ 0 🏆️ " + high;
                 kiroku.style.fontSize = "22px";
                 kiroku.style.margin = "0";
                 kiroku.textContent = "今回の結果: " + score;
-                startmenuContent.appendChild(kiroku);}
+                startmenuContent.appendChild(kiroku);};
             };
         }, 1000);
 
