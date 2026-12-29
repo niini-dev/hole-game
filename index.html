@@ -143,6 +143,7 @@
     </div>
     <script>
         let isplaying = false;
+        let nokorijikan = 30;
         const startmenu = document.getElementById("start-menu")
         const btn = document.getElementById("start-button")
         let high = Number(localStorage.getItem("high-score")) || 0;
@@ -242,8 +243,27 @@ scoretext.textContent = "🍽️ 0 🏆️ " + high;
         };
 
         setInterval(() => {
-            if (isplaying) {
+            if (isplaying && nokorijikan > 0) {
                 spawnFood();
+                nokorijikan--
+            else {
+                if (nokorijikan <= 0){
+                isplaying = false;
+                startmenu.style.display = "block";
+               const oldKiroku = document.getElementById("kiroku-text");
+                if (oldKiroku) oldKiroku.remove();
+
+                const kiroku = document.createElement("p");
+                kiroku.id = "kiroku-text";
+                kiroku.style.position = "absolute";
+                kiroku.style.bottom = "15px";
+                kiroku.style.left = "50%";
+                kiroku.style.transform = "translateX(-50%)";
+                kiroku.style.fontWeight = "bold";
+                kiroku.style.fontSize = "22px";
+                kiroku.style.margin = "0";
+                kiroku.textContent = "今回の結果: " + score;
+                startmenuContent.appendChild(kiroku);
             };
         }, 1000);
 
@@ -273,7 +293,7 @@ scoretext.textContent = "🍽️ 0 🏆️ " + high;
                             localStorage.setItem("high-score", high);
                         }
                         playSwallowSound();
-                        scoretext.textContent = `🍽️ ${score} 🏆️ ${high}`;
+                        scoretext.textContent = `🍽️ ${score} 🏆️ ${high} ⌚️ ${nokorijikan}`;
                     }
                 }
             });
@@ -289,6 +309,12 @@ scoretext.textContent = "🍽️ 0 🏆️ " + high;
         btn.addEventListener("click", () => {
             startmenu.style.display = "none";
             isplaying = true;
+            score = 0;
+            nokorijikan = 30;
+            holeSize = 70;
+            foods = 0;
+            document.querySelectorAll(".food").forEach(f => f.remove());
+            updateHoleTransform();
             for (let i=0;i<15;i++){spawnFood()}
         }); 
         document.addEventListener("mousemove", (e) => {
@@ -312,7 +338,6 @@ scoretext.textContent = "🍽️ 0 🏆️ " + high;
         window.addEventListener('beforeunload', function (event) {event.preventDefault();event.returnValue = '';});
         window.onkeydown = e => ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code) && e.preventDefault();
         document.oncontextmenu = () => false;
-        element.onpointerdown = e => element.setPointerCapture(e.pointerId);
     </script>
 </body>
 
