@@ -309,6 +309,9 @@ scoretext.textContent = "🍽️ 0 🏆️ " + high;
             }
         });
         window.addEventListener('beforeunload', function (event) {event.preventDefault();event.returnValue = '';});
+        window.onkeydown = e => ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code) && e.preventDefault();
+        document.oncontextmenu = () => false;
+        element.onpointerdown = e => element.setPointerCapture(e.pointerId);
     </script>
 </body>
 
