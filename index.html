@@ -132,7 +132,7 @@
 <body>
     <div id="hole">🕳️</div>
     <div id="score-box">
-        <div id="score">🍽️ 0 🏆️ 0</div>
+        <div id="score">🍽️ 0 🏆️ 0 ⌚️ 30</div>
         <button id="reset">🔄&#xFE0F;</button>
     </div>
     <div id="start-menu">
@@ -200,7 +200,7 @@
         const hole = document.getElementById("hole");
         const scoretext = document.getElementById("score");
         let foods = 0;
-scoretext.textContent = "🍽️ 0 🏆️ " + high;
+scoretext.textContent = "🍽️ 0 🏆️ " + high + " ⌚️ " + nokorijikan;
         function updateHoleTransform() {
             const scale = holeSize / 100;
             hole.style.transform = `translate3d(${holeX}px, ${holeY}px, 0) translate(-50%, -50%) scale(${scale})`;
@@ -246,6 +246,7 @@ scoretext.textContent = "🍽️ 0 🏆️ " + high;
             if (isplaying && nokorijikan > 0) {
                 spawnFood();
                 nokorijikan--;
+                scoretext.textContent = "🍽️ " + score + " 🏆️ " + high + " ⌚️ " + nokorijikan;
             } else {
                 if (isplaying && nokorijikan <= 0){
                 isplaying = false;
