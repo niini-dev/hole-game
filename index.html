@@ -306,6 +306,7 @@ scoretext.textContent = "🍽️ 0 🏆️ " + high;
                 location.reload();
             }
         });
+        window.addEventListener('beforeunload', function (event) {event.preventDefault();event.returnValue = '';});
     </script>
 </body>
 
