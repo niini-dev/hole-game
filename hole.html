@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🕳️穴ゲーム</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&family=Noto+Sans+JP:wght@100..900&display=swap"
+        rel="stylesheet">
+    <style>
+        body,
+        html {
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -webkit-user-drag: none;
+            overflow: hidden;
+            touch-action: none;
+            -ms-touch-action: none;
+            margin: 0;
+            cursor: none;
+            font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Color Emoji", sans-serif;
+        }
+
+        #hole {
+            position: fixed;
+            font-size: 50px;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            transition: font-size 0.2s ease-out;
+            z-index: -1000;
+            line-height: 1;
+        }
+        button {cursor: pointer;}
+        .food {
+            position: fixed;
+            font-size: 35px;
+            line-height: 1;
+            pointer-events: none;
+            touch-action: none;
+            -ms-touch-action: none;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+            transition: transform 0.2s ease-in, opacity 0.2s ease-in;
+        }
+
+        #score-box {
+            position: fixed;
+            left: 20px;
+            top: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: auto;
+            display: flex;
+            background-color: aliceblue;
+            padding: 10px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+            z-index: 100;
+        }
+        #reset {
+            margin-left: 5px;
+            background-color: azure;
+            border: 2px solid rgb(156, 181, 181);
+            border-radius: 9999px;
+            width: 30px;
+            height: 30px;
+            text-align: center;
+            place-items: center;
+            padding: 0;
+            transition: transform ease 0.2s;
+            line-height: 1;
+        }
+        #reset:hover {
+            transform: scale(1.2);
+        }
+        #reset:active {
+            transform: scale(0.9);
+        }
+        #start-menu {
+            position: fixed;
+            left:0;top: 0;
+            width: 100%;height: 100%;
+            z-index: 100;
+            cursor: auto;
+            background-color: rgba(0, 0, 0, 0.15);
+        }
+        #start-menu-content {
+            position: relative;
+            left: 50%;top:50%;transform: translate(-50%,-50%);
+            width: 80%;
+            height: 30%;
+            max-width: 600px;
+            max-height: 300px;
+            border-radius: 8px;
+            border: 2px solid rgb(196, 195, 195);
+            background-color: whitesmoke;
+        }
+        #start-button {
+            position: absolute;
+            left:50%;top:50%;
+            transform: translate(-50%,-50%);
+            transition: transform ease 0.2s;
+            width: 200px;
+            height: 60px;
+            font-size: 40px;
+            padding:0;
+            text-align: center;
+            place-items: center;
+            background-color: aliceblue;
+            border-radius: 8px;
+            border: 2px solid rgb(185, 207, 226);
+        }
+        #start-button:hover {
+            transform: translate(-50%,-50%) scale(1.1);
+        }
+        #title {
+            position: absolute;
+            left: 50%;
+            font-weight: 900;
+            transform: translateX(-50%);
+        }
+    </style>
+</head>
+
+<body>
+    <div id="hole">🕳️</div>
+    <div id="score-box">
+        <div id="score">🍽️ 0 🏆️ 0</div>
+        <button id="reset">🔄&#xFE0F;</button>
+    </div>
+    <div id="start-menu">
+        <div id="start-menu-content">
+            <h1 id="title">🕳️HOLE GAME</h1>
+            <button id="start-button">START</button>
+        </div>
+    </div>
+    <script>
+        let isplaying = false;
+        const startmenu = document.getElementById("start-menu")
+        const btn = document.getElementById("start-button")
+        let high = Number(localStorage.getItem("high-score")) || 0;
+        const resetbtn = document.getElementById("reset")
+        const swallowAudio = (() => {
+            const sampleRate = 22050;
+            const duration = 0.12;
+            const numSamples = Math.floor(sampleRate * duration);
+            const buffer = new ArrayBuffer(44 + numSamples);
+            const view = new DataView(buffer);
+
+            const writeStr = (offset, str) => {
+                for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+            };
+            writeStr(0, 'RIFF');
+            view.setUint32(4, 36 + numSamples, true);
+            writeStr(8, 'WAVE');
+            writeStr(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, 1, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate, true);
+            view.setUint16(32, 1, true);
+            view.setUint16(34, 8, true);
+            writeStr(36, 'data');
+            view.setUint32(40, numSamples, true);
+            let phase = 0;
+            for (let i = 0; i < numSamples; i++) {
+                const t = i / numSamples;
+                const freq = 220 + 440 * (t * t);
+                phase += (2 * Math.PI * freq) / sampleRate;
+                const env = Math.sin(Math.PI * t);
+                const sample = Math.floor(128 + 110 * env * Math.sin(phase));
+                view.setUint8(44 + i, sample);
+            }
+
+            const blob = new Blob([buffer], { type: 'audio/wav' });
+            return new Audio(URL.createObjectURL(blob));
+        })();
+
+       function playSwallowSound() {
+    swallowAudio.currentTime = 0;
+    swallowAudio.volume = 0.6;
+    swallowAudio.play().catch(() => {});
+}
+
+        let score = 0;
+        let holeSize = 70;
+        let holeX = window.innerWidth / 2;
+        let holeY = window.innerHeight / 2;
+
+        const nomikomutabemono = ["🍔", "🍓", "🍋", "🍈", "🍉", "🥩","🍇"];
+        const hole = document.getElementById("hole");
+        const scoretext = document.getElementById("score");
+        let foods = 0;
+scoretext.textContent = "🍽️ 0 🏆️ " + high;
+        function updateHoleTransform() {
+            const scale = holeSize / 100;
+            hole.style.transform = `translate3d(${holeX}px, ${holeY}px, 0) translate(-50%, -50%) scale(${scale})`;
+        }
+        updateHoleTransform();
+
+                function spawnFood() {
+            if (foods < 15) {
+                foods = foods + 1;
+                const food = document.createElement("div");
+                food.className = "food";
+                food.textContent = nomikomutabemono[Math.floor(Math.random() * nomikomutabemono.length)];
+                let taberareruCount = 0;
+                document.querySelectorAll(".food").forEach((f) => {
+                    if (!f.dataset.tabeta && holeSize > Number(f.dataset.size) * 1.2) {
+                        taberareruCount++;
+                    }
+                });
+                let size;
+                const x = Math.random() * (window.innerWidth * 0.8) + (window.innerWidth * 0.1);
+                const y = Math.random() * (window.innerHeight * 0.8) + (window.innerHeight * 0.1);
+                if (taberareruCount > 0 && Math.random() < 0.3) {
+                    const minBig = Math.floor(holeSize * 1.15);
+                    const maxBig = Math.floor(holeSize * 1.8);
+                    size = Math.floor(Math.random() * (maxBig - minBig)) + minBig;
+                } else {
+                    const minSmall = Math.max(20, Math.floor(holeSize * 0.4));
+                    const maxSmall = Math.floor(holeSize * 0.8);
+                    size = Math.floor(Math.random() * (maxSmall - minSmall)) + minSmall;
+                }
+
+                food.style.fontSize = size + "px";
+                food.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+                food.dataset.x = x;
+                food.dataset.y = y;
+                food.dataset.size = size;
+
+                document.body.appendChild(food);
+            };
+        };
+
+        setInterval(() => {
+            if (isplaying) {
+                spawnFood();
+            };
+        }, 1000);
+
+        function fureteirukachekkusuru() {
+            document.querySelectorAll(".food").forEach((food) => {
+                if (food.dataset.tabeta) return;
+                const foodSize = Number(food.dataset.size);
+                if (holeSize > foodSize * 1.2) {
+                    const foodX = Number(food.dataset.x);
+                    const foodY = Number(food.dataset.y);
+                    const distance = Math.hypot(holeX - foodX, holeY - foodY);
+
+                    if (distance < holeSize * 0.35) {
+                        food.dataset.tabeta = "true";
+
+                        food.style.transform = `translate3d(${holeX}px, ${holeY + 10}px, 0) translate(-50%, -50%) scale(0) rotate(180deg)`;
+                        food.style.opacity = "0";
+                        setTimeout(() => food.remove(), 220);
+
+                        holeSize += 4;
+                        foods = foods - 1;
+                        updateHoleTransform();
+
+                        score += 1;
+                        if (high < score) {
+                            high = score;
+                            localStorage.setItem("high-score", high);
+                        }
+                        playSwallowSound();
+                        scoretext.textContent = `🍽️ ${score} 🏆️ ${high}`;
+                    }
+                }
+            });
+        }
+
+        function moveHole(x, y) {
+            holeX = x;
+            holeY = y;
+            if (isplaying){
+            updateHoleTransform();
+            fureteirukachekkusuru();};
+        }
+        btn.addEventListener("click", () => {
+            startmenu.style.display = "none";
+            isplaying = true;
+            for (let i=0;i<15;i++){spawnFood()}
+        }); 
+        document.addEventListener("mousemove", (e) => {
+            moveHole(e.clientX, e.clientY - 60);
+        });
+        document.addEventListener("touchstart", (e) => {
+            const touch = e.touches[0];
+            moveHole(touch.clientX, touch.clientY);
+        }, { passive: false });
+        document.addEventListener("touchmove", (e) => {
+            e.preventDefault();
+            const touch = e.touches[0];
+            moveHole(touch.clientX, touch.clientY - 60);
+        }, { passive: false });
+        resetbtn.addEventListener("click", () => {
+            if (confirm("あなたのデータ(穴の大きさ、スコア、ハイスコア)をリセットしますか？")) {
+                localStorage.clear();
+                location.reload();
+            }
+        });
+    </script>
+</body>
+
+</html>
