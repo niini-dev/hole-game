@@ -1,1 +1,371 @@
+<!DOCTYPE html>
+<html lang="ja">
 
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🕳️穴ゲーム</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&family=Noto+Sans+JP:wght@100..900&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+    box-sizing: border-box;
+}
+
+body,
+html {
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -webkit-user-drag: none;
+    overflow: hidden;
+    touch-action: none;
+    -ms-touch-action: none;
+    margin: 0;
+    width: 100%;
+    height: 100dvh;
+    cursor: none;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Color Emoji", sans-serif;
+}
+
+#hole {
+    position: fixed;
+    left: 0;
+    top: 0;
+    font-size: 100px;
+    pointer-events: none;
+    z-index: -1000;
+    line-height: 1;
+    will-change: transform;
+}
+
+button,
+#score-box button,
+#start-menu button {
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.food {
+    position: fixed;
+    left: 0;
+    top: 0;
+    font-size: 35px;
+    line-height: 1;
+    pointer-events: none;
+    touch-action: none;
+    -ms-touch-action: none;
+    z-index: 5;
+    transition: transform 0.2s ease-in, opacity 0.2s ease-in;
+}
+
+#score-box {
+    position: fixed;
+    left: max(12px, env(safe-area-inset-left));
+    top: max(12px, env(safe-area-inset-top));
+    max-width: calc(100vw - 24px);
+    font-size: clamp(15px, 4vw, 20px);
+    font-weight: bold;
+    cursor: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background-color: aliceblue;
+    padding: 8px 14px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    z-index: 100;
+    white-space: nowrap;
+}
+
+
+
+
+#start-menu {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    cursor: auto;
+    background-color: rgba(0, 0, 0, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+#start-menu-content {
+    width: 100%;
+    max-width: 420px;
+    min-height: 220px;
+    padding: 28px 20px;
+    border-radius: 14px;
+    border: 2px solid rgb(196, 195, 195);
+    background-color: whitesmoke;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    text-align: center;
+}
+
+#title {
+    margin: 0;
+    font-size: clamp(24px, 6.5vw, 34px);
+    font-weight: 900;
+    white-space: nowrap;
+}
+
+#start-button {
+    transition: transform ease 0.2s;
+    width: min(220px, 80%);
+    height: 56px;
+    font-size: clamp(24px, 6vw, 34px);
+    font-weight: bold;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: aliceblue;
+    border-radius: 10px;
+    border: 2px solid rgb(185, 207, 226);
+}
+
+#start-button:hover {
+    transform: scale(1.06);
+}
+
+#start-button:active {
+    transform: scale(0.96);
+}
+
+#kiroku-text {
+    margin: 0;
+    font-weight: bold;
+    font-size: clamp(16px, 4.5vw, 20px);
+    color: #333;
+}
+
+    </style>
+</head>
+
+<body>
+    <div id="hole">🕳️</div>
+    <div id="score-box">
+        <div id="score">🍽️ 0 🏆️ 0 ⌚️ 30</div>
+    </div>
+    <div id="start-menu">
+        <div id="start-menu-content">
+            <h1 id="title">🕳️HOLE GAME</h1>
+            <button id="start-button">START</button>
+        </div>
+    </div>
+    <script>
+        let isplaying = false;
+        let nokorijikan = 30;
+        const startmenu = document.getElementById("start-menu")
+        const btn = document.getElementById("start-button")
+        let high = Number(localStorage.getItem("high-score")) || 0;
+        const resetbtn = document.getElementById("reset")
+        const swallowAudio = (() => {
+            const sampleRate = 22050;
+            const duration = 0.12;
+            const numSamples = Math.floor(sampleRate * duration);
+            const buffer = new ArrayBuffer(44 + numSamples);
+            const view = new DataView(buffer);
+
+            const writeStr = (offset, str) => {
+                for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+            };
+            writeStr(0, 'RIFF');
+            view.setUint32(4, 36 + numSamples, true);
+            writeStr(8, 'WAVE');
+            writeStr(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, 1, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate, true);
+            view.setUint16(32, 1, true);
+            view.setUint16(34, 8, true);
+            writeStr(36, 'data');
+            view.setUint32(40, numSamples, true);
+            let phase = 0;
+            for (let i = 0; i < numSamples; i++) {
+                const t = i / numSamples;
+                const freq = 220 + 440 * (t * t);
+                phase += (2 * Math.PI * freq) / sampleRate;
+                const env = Math.sin(Math.PI * t);
+                const sample = Math.floor(128 + 110 * env * Math.sin(phase));
+                view.setUint8(44 + i, sample);
+            }
+
+            const blob = new Blob([buffer], { type: 'audio/wav' });
+            return new Audio(URL.createObjectURL(blob));
+        })();
+
+       function playSwallowSound() {
+    swallowAudio.currentTime = 0;
+    swallowAudio.volume = 0.6;
+    swallowAudio.play().catch(() => {});
+}
+
+        let score = 0;
+        let holeSize = 70;
+        let holeX = window.innerWidth / 2;
+        let holeY = window.innerHeight / 2;
+
+        const nomikomutabemono = ["🍔", "🍓", "🍋", "🍈", "🍉", "🥩","🍇"];
+        const hole = document.getElementById("hole");
+        const scoretext = document.getElementById("score");
+        let foods = 0;
+scoretext.textContent = "🍽️ 0 🏆️ " + high + " ⌚️ " + nokorijikan;
+        function updateHoleTransform() {
+            const scale = holeSize / 100;
+            hole.style.transform = `translate3d(${holeX}px, ${holeY}px, 0) translate(-50%, -50%) scale(${scale})`;
+        }
+        updateHoleTransform();
+
+                function spawnFood() {
+            if (foods < 15) {
+                foods = foods + 1;
+                const food = document.createElement("div");
+                food.className = "food";
+                food.textContent = nomikomutabemono[Math.floor(Math.random() * nomikomutabemono.length)];
+                let taberareruCount = 0;
+                document.querySelectorAll(".food").forEach((f) => {
+                    if (!f.dataset.tabeta && holeSize > Number(f.dataset.size) * 1.2) {
+                        taberareruCount++;
+                    }
+                });
+                let size;
+                const x = Math.random() * (window.innerWidth * 0.8) + (window.innerWidth * 0.1);
+                const y = Math.random() * (window.innerHeight * 0.8) + (window.innerHeight * 0.1);
+                if (taberareruCount > 0 && Math.random() < 0.3) {
+                    const minBig = Math.floor(holeSize * 1.15);
+                    const maxBig = Math.floor(holeSize * 1.8);
+                    size = Math.floor(Math.random() * (maxBig - minBig)) + minBig;
+                } else {
+                    const minSmall = Math.max(20, Math.floor(holeSize * 0.4));
+                    const maxSmall = Math.floor(holeSize * 0.8);
+                    size = Math.floor(Math.random() * (maxSmall - minSmall)) + minSmall;
+                }
+
+                food.style.fontSize = size + "px";
+                food.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+                food.dataset.x = x;
+                food.dataset.y = y;
+                food.dataset.size = size;
+
+                document.body.appendChild(food);
+            };
+        };
+
+                setInterval(() => {
+            if (isplaying && nokorijikan > 0) {
+                spawnFood();
+                spawnFood();
+                nokorijikan--;
+                scoretext.textContent = "🍽️ " + score + " 🏆️ " + high + " ⌚️ " + nokorijikan;
+
+                
+                if (nokorijikan <= 0) {
+                    isplaying = false;
+                    startmenu.style.display = "block";
+                    const oldKiroku = document.getElementById("kiroku-text");
+                    if (oldKiroku) oldKiroku.remove();
+
+                    const kiroku = document.createElement("p");
+                    kiroku.id = "kiroku-text";
+                    kiroku.style.position = "absolute";
+                    kiroku.style.bottom = "10px";
+                    kiroku.style.left = "50%";
+                    kiroku.style.transform = "translateX(-50%)";
+                    kiroku.style.fontWeight = "bold";
+                    kiroku.style.fontSize = "20px";
+                    kiroku.style.whiteSpace = "nowrap";
+                    kiroku.style.margin = "0";
+                    kiroku.textContent = "今回の結果: " + score;
+                    document.getElementById("start-menu-content").appendChild(kiroku);
+                }
+            }
+        }, 1000);
+
+            
+
+        function fureteirukachekkusuru() {
+            document.querySelectorAll(".food").forEach((food) => {
+                if (food.dataset.tabeta) return;
+                const foodSize = Number(food.dataset.size);
+                if (holeSize > foodSize * 1.2) {
+                    const foodX = Number(food.dataset.x);
+                    const foodY = Number(food.dataset.y);
+                    const distance = Math.hypot(holeX - foodX, holeY - foodY);
+
+                    if (distance < holeSize * 0.35) {
+                        food.dataset.tabeta = "true";
+
+                        food.style.transform = `translate3d(${holeX}px, ${holeY + 10}px, 0) translate(-50%, -50%) scale(0) rotate(180deg)`;
+                        food.style.opacity = "0";
+                        setTimeout(() => food.remove(), 220);
+
+                        holeSize += 4;
+                        foods = foods - 1;
+                        updateHoleTransform();
+
+                        score += 1;
+                        if (high < score) {
+                            high = score;
+                            localStorage.setItem("high-score", high);
+                        }
+                        playSwallowSound();
+                        scoretext.textContent = `🍽️ ${score} 🏆️ ${high} ⌚️ ${nokorijikan}`;
+                    }
+                }
+            });
+        }
+
+        function moveHole(x, y) {
+            holeX = x;
+            holeY = y;
+            if (isplaying){
+            updateHoleTransform();
+            fureteirukachekkusuru();};
+        }
+        btn.addEventListener("click", () => {
+            startmenu.style.display = "none";
+            isplaying = true;
+            score = 0;
+            nokorijikan = 30;
+            holeSize = 70;
+            scoretext.textContent = "🍽️ " + score + " 🏆️ " + high + " ⌚️ " + nokorijikan;
+            foods = 0;
+            document.querySelectorAll(".food").forEach(f => f.remove());
+            updateHoleTransform();
+            for (let i=0;i<15;i++){spawnFood()}
+        }); 
+        document.addEventListener("mousemove", (e) => {
+            moveHole(e.clientX, e.clientY - 60);
+        });
+        document.addEventListener("touchstart", (e) => {
+            const touch = e.touches[0];
+            moveHole(touch.clientX, touch.clientY);
+        }, { passive: false });
+        document.addEventListener("touchmove", (e) => {
+            e.preventDefault();
+            const touch = e.touches[0];
+            moveHole(touch.clientX, touch.clientY - 60);
+        }, { passive: false });
+  
+        window.onkeydown = e => ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code) && e.preventDefault();
+        document.oncontextmenu = () => false;
+    </script>
+</body>
+
+</html>
