@@ -296,25 +296,18 @@ scoretext.textContent = "🍽️ 0 🏆️ " + high + " ⌚️ " + nokorijikan;
                 scoretext.textContent = "🍽️ " + score + " 🏆️ " + high + " ⌚️ " + nokorijikan;
 
                 
-                if (nokorijikan <= 0) {
-                    isplaying = false;
-                    startmenu.style.display = "block";
-                    const oldKiroku = document.getElementById("kiroku-text");
-                    if (oldKiroku) oldKiroku.remove();
+               if (nokorijikan <= 0) {
+    isplaying = false;
+    startmenu.style.display = "flex";
+    const oldKiroku = document.getElementById("kiroku-text");
+    if (oldKiroku) oldKiroku.remove();
 
-                    const kiroku = document.createElement("p");
-                    kiroku.id = "kiroku-text";
-                    kiroku.style.position = "absolute";
-                    kiroku.style.bottom = "10px";
-                    kiroku.style.left = "50%";
-                    kiroku.style.transform = "translateX(-50%)";
-                    kiroku.style.fontWeight = "bold";
-                    kiroku.style.fontSize = "20px";
-                    kiroku.style.whiteSpace = "nowrap";
-                    kiroku.style.margin = "0";
-                    kiroku.textContent = "今回の結果: " + score;
-                    document.getElementById("start-menu-content").appendChild(kiroku);
-                }
+    const kiroku = document.createElement("p");
+    kiroku.id = "kiroku-text";
+    kiroku.textContent = "今回の結果: " + score;
+    document.getElementById("start-menu-content").appendChild(kiroku);
+}
+
             }
         }, 1000);
 
