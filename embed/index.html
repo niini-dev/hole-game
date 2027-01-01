@@ -4,14 +4,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script>
+   <script>
   (function() {
-    if (!window.location.href.includes('t=')) {
-      const sep = window.location.href.includes('?') ? '&' : '?';
-      window.location.replace(window.location.href + sep + 't=' + Math.random());
+    if (!window.location.search.includes('t=')) {
+      const sep = window.location.search ? '&' : '?';
+      window.location.replace(window.location.pathname + window.location.search + sep + 't=' + Math.random() + window.location.hash);
     }
   })();
 </script>
+
 
     <title>🕳️穴ゲーム</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
