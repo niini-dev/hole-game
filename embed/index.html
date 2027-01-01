@@ -162,8 +162,8 @@ button,
     </div>
     <div id="start-menu">
         <div id="start-menu-content">
-            <h1 id="title">🕳️HOLE GAME</h1>
-            <button id="start-button">START</button>
+            <h1 id="title">🕳️穴ゲーム</h1>
+            <button id="start-button">スタート</button>
         </div>
     </div>
     <script>
@@ -277,7 +277,7 @@ scoretext.textContent = "🍽️ 0 🏆️ " + high + " ⌚️ " + nokorijikan;
                 
                 if (nokorijikan <= 0) {
     isplaying = false;
-    startmenu.style.display = "flex"; // block ではなく flex にする
+    startmenu.style.display = "flex";
     const oldKiroku = document.getElementById("kiroku-text");
     if (oldKiroku) oldKiroku.remove();
 
