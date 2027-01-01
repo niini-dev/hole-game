@@ -4,6 +4,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+  (function() {
+    if (!window.location.href.includes('t=')) {
+      const sep = window.location.href.includes('?') ? '&' : '?';
+      window.location.replace(window.location.href + sep + 't=' + Math.random());
+    }
+  })();
+</script>
+
     <title>🕳️穴ゲーム</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
