@@ -262,7 +262,7 @@ scoretext.textContent = "🍽️ 0 🏆️ " + high + " ⌚️ " + nokorijikan;
         updateHoleTransform();
 
                 function spawnFood() {
-            if (foods < 15) {
+            if (foods < 50) {
                 foods = foods + 1;
                 const food = document.createElement("div");
                 food.className = "food";
@@ -370,7 +370,7 @@ scoretext.textContent = "🍽️ 0 🏆️ " + high + " ⌚️ " + nokorijikan;
             foods = 0;
             document.querySelectorAll(".food").forEach(f => f.remove());
             updateHoleTransform();
-            for (let i=0;i<15;i++){spawnFood()}
+            for (let i=0;i<30;i++){spawnFood()}
         }); 
         document.addEventListener("mousemove", (e) => {
             moveHole(e.clientX, e.clientY - 60);
