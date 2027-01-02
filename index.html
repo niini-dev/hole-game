@@ -250,7 +250,7 @@ button,
         let holeX = window.innerWidth / 2;
         let holeY = window.innerHeight / 2;
 
-        const nomikomutabemono = ["🍔", "🍓", "🍋", "🍈", "🍉", "🥩","🍇"];
+        const nomikomutabemono = ["🍔", "🍓", "🍋", "🍈", "🍉", "🥩","🍇","🌮","🍦"];
         const hole = document.getElementById("hole");
         const scoretext = document.getElementById("score");
         let foods = 0;
@@ -278,7 +278,7 @@ scoretext.textContent = "🍽️ 0 🏆️ " + high + " ⌚️ " + nokorijikan;
                 const y = Math.random() * (window.innerHeight * 0.8) + (window.innerHeight * 0.1);
                 if (taberareruCount > 0 && Math.random() < 0.3) {
                     const minBig = Math.floor(holeSize * 1.15);
-                    const maxBig = Math.floor(holeSize * 1.8);
+                    const maxBig = Math.floor(holeSize * 1.5);
                     size = Math.floor(Math.random() * (maxBig - minBig)) + minBig;
                 } else {
                     const minSmall = Math.max(20, Math.floor(holeSize * 0.4));
